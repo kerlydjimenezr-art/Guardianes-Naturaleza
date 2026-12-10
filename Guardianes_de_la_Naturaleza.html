@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guardianes de la Naturaleza</title>
+<style>
+:root{--green:#155b43;--light:#e9f7e9;--accent:#35a66b;--ink:#18352b;--muted:#63766d}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:linear-gradient(135deg,#e8f7e9,#e4f2ff);color:var(--ink);min-height:100vh;padding:22px}
+.app{max-width:780px;margin:0 auto;background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 14px 40px #174a3020}
+header{background:linear-gradient(135deg,#104b38,#237d55);color:white;text-align:center;padding:28px 22px}
+header .earth{font-size:48px}h1{margin:8px 0;font-size:clamp(27px,5vw,38px)}header p{margin:8px 0 0;color:#d9f5df}
+main{padding:clamp(18px,4vw,32px)}.intro{text-align:center}.intro h2{color:var(--green)}
+.panel{background:#f1f8f2;border-radius:18px;padding:20px;margin:18px 0}.instructions{text-align:left;line-height:1.8}
+button{border:0;border-radius:13px;padding:14px 20px;font-size:16px;font-weight:bold;cursor:pointer;transition:.15s}
+button:focus{outline:3px solid #f4c542;outline-offset:2px}.primary{background:var(--accent);color:white;width:100%}.primary:hover{background:#258754}
+.option{display:block;width:100%;text-align:left;background:#f6f8f7;border:2px solid #dce8df;margin:10px 0;color:var(--ink)}
+.option:hover:not(:disabled){border-color:var(--accent);background:#effaf2}.option:disabled{cursor:default;opacity:1}
+.option.correct{background:#e1f7e8;border-color:#2b9b59}.option.wrong{background:#fff0ed;border-color:#d66b5d}
+.topline{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.tag{background:#e5f5e9;color:#17633f;padding:8px 12px;border-radius:30px;font-size:13px;font-weight:bold}
+.score{font-weight:bold;color:#17633f;font-size:20px}
+.progress{height:10px;background:#e8eee9;border-radius:20px;overflow:hidden;margin:10px 0 22px}.bar{height:100%;background:var(--accent);width:0;transition:width .25s}
+.questionbox{text-align:center;background:#f1f8f2;padding:22px;border-radius:18px;margin-bottom:18px}.emoji{font-size:42px}.questionbox h2{font-size:22px;line-height:1.4;margin:12px 0 0}
+.feedback{padding:16px;border-radius:14px;background:#f1f5f2;line-height:1.55;margin:16px 0}.feedback.good{background:#e5f7e9}.feedback.bad{background:#fff2e8}
+.small{font-size:13px;color:var(--muted);text-align:center}.hidden{display:none!important}
+.result{text-align:center}.bigscore{font-size:42px;color:#16834d;font-weight:bold;margin:12px}
+footer{background:#104b38;color:#e6f7eb;text-align:center;padding:16px;font-size:13px}
+@media(max-width:520px){body{padding:10px}.app{border-radius:17px}header{padding:22px 14px}.option{font-size:15px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="earth">🌎</div><h1>Guardianes de la Naturaleza</h1><p>¡Aprende, juega y salva nuestro planeta!</p></header>
+<main>
+<section id="welcome" class="intro">
+<h2>¡Bienvenido, explorador!</h2>
+<p>Supera cuatro niveles y demuestra cuánto sabes sobre las Ciencias Naturales y el cuidado del medioambiente.</p>
+<div class="panel instructions"><strong>¿Cómo jugar?</strong><br>🔎 Lee cada pregunta con atención.<br>🌱 Escoge una de las tres respuestas.<br>⭐ Gana 10 puntos por cada respuesta correcta.<br>💡 Lee la explicación para seguir aprendiendo.<br><br><strong>Puntuación máxima: 120 puntos.</strong></div>
+<button class="primary" id="start">🚀 Comenzar aventura</button>
+</section>
+<section id="game" class="hidden">
+<div class="topline"><span class="tag" id="level"></span><span class="score" id="score">0 pts</span></div>
+<div class="topline"><span class="small" id="counter"></span><span class="small" id="percent"></span></div>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<div class="questionbox"><div class="emoji" id="emoji"></div><h2 id="question"></h2></div>
+<div id="options"></div>
+<div id="feedback" class="feedback hidden" aria-live="polite"></div>
+<button class="primary hidden" id="next">Siguiente reto →</button>
+</section>
+<section id="result" class="result hidden">
+<div style="font-size:58px">🏆</div><h2>¡Aventura completada!</h2>
+<div class="bigscore" id="finalscore">0 / 120</div><p id="message"></p>
+<div class="panel" id="summary"></div>
+<p>Recuerda: cuidar el agua, proteger los animales, reciclar y respetar las plantas son acciones que ayudan a nuestro planeta. 💚</p>
+<button class="primary" id="restart">🔄 Volver a jugar</button>
+</section>
+</main>
+<footer>🌿 Recurso didáctico para Educación General Básica Elemental · Ciencias Naturales 🌿</footer>
+</div>
+<script>
+const questions = [
+{level:"Nivel 1 · Exploradores científicos",emoji:"🔎",q:"¿Qué estrategia utilizamos cuando observamos una planta para conocer sus características?",o:["Observación","Memorización","Castigo"],a:0,e:"La observación permite conocer las características de los seres vivos utilizando nuestros sentidos."},
+{level:"Nivel 1 · Exploradores científicos",emoji:"🌱",q:"¿Qué significa aprender mediante el juego?",o:["Copiar muchas veces","Aprender mientras jugamos y resolvemos retos","Escuchar sin participar"],a:1,e:"El aprendizaje basado en juegos permite aprender de manera divertida y participativa."},
+{level:"Nivel 1 · Exploradores científicos",emoji:"🤝",q:"¿Qué estrategia utilizamos cuando trabajamos juntos para resolver una actividad?",o:["Trabajo individual","Competencia sin reglas","Aprendizaje cooperativo"],a:2,e:"El aprendizaje cooperativo permite compartir ideas y ayudarnos entre compañeros."},
+{level:"Nivel 2 · Pequeños investigadores",emoji:"🔬",q:"Si queremos descubrir qué necesita una semilla para crecer, ¿qué debemos hacer?",o:["Investigar y experimentar","Ignorar la semilla","Arrancarla"],a:0,e:"La experimentación nos ayuda a descubrir qué sucede cuando cambiamos las condiciones de crecimiento."},
+{level:"Nivel 2 · Pequeños investigadores",emoji:"❓",q:"¿Qué hacemos cuando formulamos preguntas para descubrir algo de la naturaleza?",o:["Memorizar","Indagar","Dibujar sin observar"],a:1,e:"Indagar significa hacer preguntas, buscar información y descubrir respuestas."},
+{level:"Nivel 2 · Pequeños investigadores",emoji:"🧪",q:"¿Cuál es un ejemplo de experimentación?",o:["Mirar un libro cerrado","Repetir una palabra","Colocar dos plantas en diferentes condiciones y observar su crecimiento"],a:2,e:"La experimentación permite comprobar qué ocurre mediante experiencias prácticas."},
+{level:"Nivel 3 · Guardianes ambientales",emoji:"♻️",q:"¿Qué debemos hacer con una botella de plástico que puede reciclarse?",o:["Lanzarla al río","Depositarla en el recipiente correspondiente para reciclar","Enterrarla en el jardín"],a:1,e:"Separar los residuos facilita el reciclaje y ayuda a disminuir la contaminación."},
+{level:"Nivel 3 · Guardianes ambientales",emoji:"💧",q:"¿Cuál es una acción responsable para cuidar el agua?",o:["Cerrar la llave mientras nos cepillamos los dientes","Dejar la llave abierta","Jugar desperdiciando agua"],a:0,e:"Cerrar la llave evita desperdiciar agua, un recurso indispensable para la vida."},
+{level:"Nivel 3 · Guardianes ambientales",emoji:"🌳",q:"En el patio de la escuela encontramos basura cerca de los árboles. ¿Qué debemos hacer?",o:["Dejarla allí","Quemarla","Recogerla de manera segura y colocarla en el recipiente adecuado"],a:2,e:"Mantener limpio nuestro entorno protege las plantas, los animales y nuestra salud."},
+{level:"Nivel 4 · Misión final",emoji:"🕵️",q:"¿Qué estrategia permite conocer los animales que viven cerca de nuestra comunidad?",o:["Observar e investigar sus hábitats","Asustarlos","Destruir sus refugios"],a:0,e:"La observación y la indagación permiten conocer la biodiversidad y protegerla."},
+{level:"Nivel 4 · Misión final",emoji:"🌎",q:"Si observamos que un río está contaminado, ¿qué podemos hacer?",o:["Arrojar más basura","Investigar el problema y proponer acciones para evitar la contaminación","Ignorar la situación"],a:1,e:"La resolución de problemas nos ayuda a buscar soluciones para cuidar nuestro ambiente."},
+{level:"Nivel 4 · Misión final",emoji:"🏆",q:"¿Cuál es el principal propósito de enseñar Ciencias Naturales mediante estrategias activas?",o:["Aprender solamente de memoria","Evitar que los niños participen","Desarrollar curiosidad, conocimientos y habilidades para comprender y cuidar la naturaleza"],a:2,e:"Las estrategias activas promueven aprendizajes significativos y responsabilidad ambiental."}
+];
+let index=0,score=0,answered=false;
+const $=id=>document.getElementById(id);
+function show(id){$(id).classList.remove("hidden")}
+function hide(id){$(id).classList.add("hidden")}
+function startGame(){index=0;score=0;hide("welcome");hide("result");show("game");render()}
+function render(){
+ const q=questions[index];answered=false;
+ $("level").textContent=q.level;$("score").textContent=score+" pts";
+ $("counter").textContent=`Pregunta ${index+1} de ${questions.length}`;
+ $("percent").textContent=Math.round((index+1)/questions.length*100)+"% completado";
+ $("bar").style.width=((index+1)/questions.length*100)+"%";
+ $("emoji").textContent=q.emoji;$("question").textContent=q.q;
+ $("options").innerHTML="";
+ q.o.forEach((option,i)=>{const b=document.createElement("button");b.className="option";b.textContent=String.fromCharCode(65+i)+". "+option;b.addEventListener("click",()=>choose(i));$("options").appendChild(b)});
+ hide("feedback");hide("next");
+}
+function choose(choice){
+ if(answered)return;answered=true;
+ const q=questions[index],buttons=[...$("options").querySelectorAll("button")];
+ buttons.forEach((b,i)=>{b.disabled=true;if(i===q.a)b.classList.add("correct");if(i===choice&&i!==q.a)b.classList.add("wrong")});
+ const good=choice===q.a;if(good)score+=10;
+ $("score").textContent=score+" pts";
+ $("feedback").className="feedback "+(good?"good":"bad");
+ $("feedback").innerHTML=(good?"<strong>¡Excelente! Respuesta correcta. +10 puntos</strong><br>":"<strong>¡Sigue aprendiendo!</strong><br>La respuesta correcta es: <b>"+q.o[q.a]+"</b>.<br>")+q.e;
+ show("feedback");$("next").textContent=index===questions.length-1?"Ver mis resultados":"Siguiente reto →";show("next");
+}
+function next(){if(index<questions.length-1){index++;render()}else finish()}
+function finish(){
+ hide("game");show("result");$("finalscore").textContent=score+" / 120";
+ let msg=score>=100?"🌟 ¡Súper guardián! Has demostrado excelentes conocimientos científicos y ambientales.":score>=70?"🌱 ¡Gran explorador! Tienes buenos conocimientos. Sigue aprendiendo y practicando.":"🌼 ¡Sigue intentándolo! Cada reto es una oportunidad para aprender. ¡Puedes volver a jugar!";
+ $("message").textContent=msg;$("summary").innerHTML=`<strong>Respuestas correctas:</strong> ${score/10} de 12<br><strong>Respuestas por mejorar:</strong> ${12-score/10}`;
+}
+$("start").addEventListener("click",startGame);$("next").addEventListener("click",next);$("restart").addEventListener("click",startGame);
+</script>
+</body>
+</html>
